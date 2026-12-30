@@ -1,0 +1,6 @@
+﻿Library : three.js (https://threejs.org)
+Version : 0.188.0 (pinned)
+Source  : https://registry.npmjs.org/three/-/three-0.188.0.tgz
+Integrity: sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==
+Files   : build/three.module.js, build/three.core.js, LICENSE (unmodified)
+Licence : MIT - see LICENSE

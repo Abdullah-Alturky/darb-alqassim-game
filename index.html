@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'">
+  <meta name="theme-color" content="#FFF6E3">
+  <meta name="description" content="لعبة جري ثلاثية الأبعاد: اركض من بريدة إلى العلا واجمع تمر السكري.">
+  <title>درب القصيم</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231F6F5C'/%3E%3Cellipse cx='12' cy='13.500' rx='5' ry='7' fill='%23E3A32B'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="view" aria-label="مشهد اللعبة"></canvas>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud-stats">
+      <div class="hearts" id="hearts" role="img"></div>
+      <div class="tally">
+        <div class="dates"><span data-icon="date"></span><bdi id="dates">0</bdi></div>
+        <bdi class="times" id="times" hidden></bdi>
+        <i class="streak"><i id="streak"></i></i>
+      </div>
+    </div>
+    <div class="progress" id="progress" role="progressbar" aria-label="التقدم في المرحلة" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <span class="goal" id="goal"></span>
+    </div>
+    <button class="round" id="pause" type="button" aria-label="إيقاف"><span data-icon="pause"></span></button>
+    <button class="unmute" id="unmute" type="button" data-do="unmute" hidden></button>
+    <div class="boost" id="boost" aria-hidden="true" hidden></div>
+  </div>
+  <div class="pop" id="pop" aria-hidden="true"></div>
+  <div class="bubble" id="bubble" aria-hidden="true" hidden></div>
+  <div class="message" id="message" role="status"></div>
+  <div class="count" id="count" aria-hidden="true"></div>
+
+  <main id="screens">
+    <section class="screen start" data-screen="start" hidden>
+      <div class="mutes"><button class="round mute" type="button" data-mute="effects"></button><button class="round mute" type="button" data-mute="drums"></button></div>
+      <div class="intro">
+        <h1>درب القصيم</h1>
+        <p>اركض من بريدة إلى العلا</p>
+      </div>
+      <div class="actions">
+        <p class="note" data-sound-note role="status"></p>
+        <button type="button" class="primary" data-go="map" id="play">ابدأ</button>
+        <button type="button" data-go="help">طريقة اللعب</button>
+        <button type="button" class="tiny" data-do="check">جرّب الصوت</button>
+      </div>
+    </section>
+
+    <section class="screen solid" data-screen="help" hidden>
+      <div class="panel wide">
+        <h2>طريقة اللعب</h2>
+        <ul class="help">
+          <li><span class="mark" data-icon="cross"></span><p>غيّر حارتك يمين ويسار.</p><span data-icon="heroRun"></span></li>
+          <li><span class="mark" data-icon="jump"></span><p>اقفز فوق العقبات المنخفضة.</p><span data-icon="heroJump"></span></li>
+          <li><span class="mark" data-icon="slide"></span><p>انزلق تحت العقبات العالية.</p><span data-icon="heroSlide"></span></li>
+          <li><span class="mark sky" data-icon="kleija"></span><p>اجمع التمر، والكليجا ترجع لك قلب.</p><span data-icon="dates"></span></li>
+        </ul>
+        <button type="button" class="primary" data-go="start">فهمت</button>
+      </div>
+    </section>
+
+    <section class="screen solid" data-screen="map" hidden>
+      <div class="map">
+        <header>
+          <button type="button" class="round" data-go="start" data-icon="back" aria-label="رجوع" title="رجوع"></button>
+          <h2>القصيم</h2>
+          <div class="mutes"><button class="round mute" type="button" data-mute="effects"></button><button class="round mute" type="button" data-mute="drums"></button></div>
+        </header>
+        <p class="lead">كل المدن مفتوحة. اختر اللي تبي.</p>
+        <div class="cards" id="cards-qassim"></div>
+        <h2>مدن السعودية</h2>
+        <div class="cards small" id="cards-cities"></div>
+        <button type="button" class="again" id="again" data-do="end" hidden>ختام الرحلة</button>
+      </div>
+      <div class="skyline" id="skyline" aria-hidden="true"></div>
+    </section>
+
+    <section class="screen" data-screen="pause" hidden>
+      <div class="panel">
+        <h2>توقفت اللعبة</h2>
+        <button type="button" class="primary" data-do="resume">متابعة</button>
+        <button type="button" data-do="retry">إعادة المرحلة</button>
+        <button type="button" data-go="map">خريطة المراحل</button>
+        <div class="mutes"><div><button class="round mute" type="button" data-mute="effects"></button><small>الصوت</small></div><div><button class="round mute" type="button" data-mute="drums"></button><small>الطبول</small></div></div>
+        <p class="note" data-sound-note></p>
+      </div>
+    </section>
+
+    <section class="screen low" data-screen="lost" hidden>
+      <div class="panel">
+        <h2>حاول مرة ثانية</h2>
+        <p id="lost-line"></p>
+        <button type="button" class="primary" data-do="retry">إعادة</button>
+        <button type="button" data-go="map">خريطة المراحل</button>
+      </div>
+    </section>
+
+    <section class="screen win" data-screen="won" hidden>
+      <div class="panel">
+        <h2 id="won-title"></h2>
+        <ul class="stars" id="won-stars"></ul>
+        <p class="result"><span id="won-dates"></span><span id="won-hearts"></span></p>
+        <p class="score"><b id="won-score"></b> <span id="won-best"></span></p>
+        <div class="fact"><span class="thumb" id="fact-icon"></span><div><h3 id="fact-title"></h3><p id="fact-text"></p></div></div>
+        <button type="button" class="primary" data-do="next" id="next"></button>
+        <div class="pair">
+          <button type="button" data-do="retry">إعادة</button>
+          <button type="button" data-go="map" id="won-map">خريطة المراحل</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen win" data-screen="end" hidden>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="panel">
+        <h2>أكملت الدرب</h2>
+        <p id="end-line"></p>
+        <div class="route" id="route" aria-hidden="true"></div>
+        <p class="result"><span id="end-dates"></span><span id="end-stars"></span></p>
+        <button type="button" class="primary" data-go="map">خريطة المراحل</button>
+      </div>
+    </section>
+
+    <section class="screen solid" data-screen="loading"><p class="big">نجهز الدرب...</p></section>
+    <section class="screen solid" data-screen="nogl" hidden>
+      <p class="big">جهازك أو متصفحك لا يدعم الرسم ثلاثي الأبعاد. جرّب متصفحا أحدث.</p>
+    </section>
+  </main>
+  <noscript><p class="big">فعّل JavaScript في متصفحك لتشغيل اللعبة.</p></noscript>
+</body>
+</html>
