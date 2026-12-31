@@ -90,7 +90,9 @@ function prepare(id) {
     world?.dispose();
     stage.renderer.renderLists.dispose();
     sim = new Sim(id, save.mode);
-    world = new World(sim.course);
+    world = new World(sim.course, { night: query.get("night") !== "0" });
+    stage.setNight(Boolean(world.night));
+    document.body.classList.toggle("night", Boolean(world.night));
   }
   world.hero.reset();
   sound.rolling(0);
@@ -295,7 +297,7 @@ function advance(dt) {
 
 function draw(dt) {
   const calm = reduced.matches, menu = state === "menu";
-  world.update(sim, dt, time, { calm, low: stage.low, setback: stage.setback(sim.course), mode: menu ? "idle" : undefined, face: menu });
+  world.update(sim, dt, time, { calm, low: stage.low, setback: stage.setback(sim.course), pixels: stage.renderer.domElement.height, mode: menu ? "idle" : undefined, face: menu });
   stage.place(sim, dt, { menu, calm, since: menu ? time : finishTime, panel: state === "won" });
   drawWord(dt, calm);
   drawTalk();

@@ -41,7 +41,7 @@ export function boardAtlas(names) {
   return t;
 }
 
-export function mirrorTexture(topColor, horizon) {
+export function mirrorTexture(topColor, horizon, night = false) {
   const [c, g] = canvas(512, 256);
   const lighter = (hex) => css(new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.12).getHex());
   const sky = g.createLinearGradient(0, 0, 0, 175);
@@ -59,6 +59,12 @@ export function mirrorTexture(topColor, horizon) {
   };
   ridge("#DDB095", 170, 45, 4);
   ridge("#C98A6B", 195, 45, 9);
+  if (night) { // darker desert below the horizon, and stars above it
+    g.fillStyle = "rgba(24,14,44,0.62)"; g.fillRect(0, 130, 512, 126);
+    const rnd = seeded(6);
+    g.fillStyle = "rgba(255,255,255,0.8)";
+    for (let i = 0; i < 70; i++) g.fillRect(rnd() * 512, rnd() * 115, 1.6, 1.6);
+  }
   g.strokeStyle = "rgba(40,60,80,0.18)"; g.lineWidth = 1.5;
   for (let i = 0; i <= 24; i++) { g.beginPath(); g.moveTo(i * 512 / 24, 0); g.lineTo(i * 512 / 24, 256); g.stroke(); }
   for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(0, i * 256 / 6); g.lineTo(512, i * 256 / 6); g.stroke(); }

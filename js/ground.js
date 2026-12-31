@@ -30,9 +30,10 @@ const heaven = {
   bukayriyah: { sun: [-11, 12], color: 0xfff6dc, cloud: 0xe9f6f0 }, arrass: { sun: [9, 6.5], color: 0xffe9d8, cloud: 0xf3dccf },
   riyadh: { sun: [-12, 13], color: 0xf1f0ff, stars: 60 }, jeddah: { sun: [-13, 5], color: 0xffe2b8 }, alula: { sun: [-11, 12], color: 0xfff3d2, cloud: 0xffffff },
   najran: { sun: [12, 14], color: 0xffefc2, cloud: 0xfff6e4 },
+  night: { sun: [-9, 7.5], color: 0xfff2cf, stars: 170, crescent: true },
 };
 export function heavens(id) {
-  const { sun, color, cloud, stars = 0 } = heaven[id], R = 390, pos = [], col = [], c = new THREE.Color();
+  const { sun, color, cloud, stars = 0, crescent } = heaven[id], R = 390, pos = [], col = [], c = new THREE.Color();
   const at = (az, el, x, y) => { // a flat patch facing the player, x and y in degrees from its centre
     const a = (az + x) * PI / 180, e = (el + y) * PI / 180;
     return [Math.sin(a) * Math.cos(e) * R, Math.sin(e) * R, -Math.cos(a) * Math.cos(e) * R];
@@ -47,7 +48,15 @@ export function heavens(id) {
     }
   };
   disc(sun[0], sun[1], 0, 0, 6.2, color, 0.5, 0);
-  disc(sun[0], sun[1], 0, 0, 2.3, color, 1);
+  if (!crescent) disc(sun[0], sun[1], 0, 0, 2.3, color, 1);
+  else for (let i = 0; i < 24; i++) { // between a circle and a flatter arc, leaning to the right
+    const edge = (k, inner) => {
+      const a = (k / 24 - 0.5) * PI, x = Math.cos(a) * (inner ? 0.9 : 2), y = Math.sin(a) * 2, t = -0.6;
+      return at(sun[0], sun[1], x * Math.cos(t) - y * Math.sin(t), x * Math.sin(t) + y * Math.cos(t));
+    };
+    const [p, q, r, u] = [edge(i), edge(i + 1), edge(i + 1, true), edge(i, true)];
+    for (const v of [p, q, r, p, r, u]) point(v, color, 1);
+  }
   if (cloud) for (const [az, el, k] of [[-14, 8, 1], [6, 16, 0.7], [17, 6.5, 0.9], [-31, 12, 1.2], [33, 11, 1.1], [-46, 7, 1], [48, 8, 1]])
     for (const [x, r] of [[-1.7, 0.9], [-0.3, 1.5], [1.4, 1.1], [2.5, 0.6]]) disc(az, el, x * k, 0, r * k, cloud, 0.92, 0.92, true, 12);
   const rnd = seeded(8);
@@ -76,7 +85,8 @@ const style = {
 };
 
 function segment(b, id, mood) {
-  const st = style[id], rnd = seeded(31), H = TRACK_HALF, mid = -SEG / 2;
+  const st = { ...style[id] }, rnd = seeded(31), H = TRACK_HALF, mid = -SEG / 2;
+  if (mood.night) for (const k of ["tracks", "pebbles", "tiles"]) if (st[k]) st[k] = mix(mood.road, st[k], 0.22); // calmer in the dark
   flat(b, 520, SEG, mood.side, 0, -0.03, mid);
   // Patches keep the roadside visibly moving.
   for (let i = 0; i < 46; i++) {
@@ -147,8 +157,8 @@ const drift = {
 };
 
 export class Drift {
-  constructor(id, parent) {
-    this.o = drift[id];
+  constructor(id, parent, night = false) {
+    this.o = night ? { ...drift[id], size: drift[id].size / 2 } : drift[id]; // bright specks look larger in the dark
     const rnd = seeded(77);
     this.seed = Array.from({ length: this.o.n }, () => [rnd() * 24, rnd() * 5 + 0.2, rnd() * 40, rnd() * 6]);
     const g = new THREE.BufferGeometry();

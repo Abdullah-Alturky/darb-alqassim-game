@@ -26,8 +26,8 @@ function applyHaze(material, fog, haze) {
 }
 
 export class FinishLandmark {
-  constructor(course, mood, parent) {
-    this.course = course;
+  constructor(course, mood, parent, night = false) {
+    this.course = course; this.night = night;
     this.fog = new THREE.Color(mood.fog);
     this.group = new THREE.Group();
     parent.add(this.group);
@@ -49,7 +49,7 @@ export class FinishLandmark {
   }
 
   mirror(mood) {
-    this.tex = mirrorTexture(mood.top, mood.fog);
+    this.tex = mirrorTexture(mood.top, mood.fog, this.night);
     this.tex.repeat.set(1, 1);
     this.mirrorMat = new THREE.MeshBasicMaterial({ map: this.tex, fog: false, transparent: true });
     const box = new THREE.Mesh(new THREE.BoxGeometry(38, 9, 22), this.mirrorMat);

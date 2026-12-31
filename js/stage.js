@@ -10,6 +10,11 @@ const SHOTS = {
   wide: { fov: 55, back: 6.5, up: 3.5, ly: 1.2, lz: -8 },
   tall: { fov: 70, back: 7.5, up: 4.6, ly: 1.0, lz: -9 },
 };
+// Higher, so that the light behind the hero is seen too.
+const NIGHT_SHOTS = {
+  wide: { fov: 55, back: 7.6, up: 4.5, ly: 0.7, lz: -8 },
+  tall: { fov: 70, back: 8.4, up: 6.0, ly: -0.2, lz: -8 },
+};
 
 export class Stage {
   constructor(canvas) {
@@ -31,12 +36,15 @@ export class Stage {
 
   resize() {
     const w = Math.max(1, innerWidth), h = Math.max(1, innerHeight);
-    this.shot = w > h ? SHOTS.wide : SHOTS.tall;
+    this.tall = w <= h;
+    this.shot = (this.night ? NIGHT_SHOTS : SHOTS)[this.tall ? "tall" : "wide"];
     this.camera.aspect = w / h;
     const top = Math.min(devicePixelRatio || 1, this.coarse ? 1.5 : 2);
     this.renderer.setPixelRatio(Math.min(top, [9, 1.25, 1, 1][this.quality]));
     this.renderer.setSize(w, h, false);
   }
+
+  setNight(on) { if (Boolean(this.night) !== on) { this.night = on; this.resize(); } }
 
   // Narrow screens: metres the final landmark stands farther back, so that its whole width fits.
   setback({ id, meta }) {
@@ -55,13 +63,13 @@ export class Stage {
   place(sim, dt, { menu = false, calm = false, since = 0, panel = false }) {
     const { camera, shot } = this;
     this.x += (0.7 * sim.x - this.x) * (dt > 0 ? 1 - Math.exp(-dt / 0.12) : 0);
-    const want = calm || sim.phase !== "run" ? 0 : (sim.pace?.left > BOOST.ramp ? (shot === SHOTS.tall ? 5 : 6) : 0) + (sim.s >= sim.course.finalFrom ? 2 : 0);
+    const want = calm || sim.phase !== "run" ? 0 : (sim.pace?.left > BOOST.ramp ? (this.tall ? 5 : 6) : 0) + (sim.s >= sim.course.finalFrom ? 2 : 0);
     this.kick = calm ? 0 : this.kick + (want - this.kick) * (1 - Math.exp(-dt / (want > this.kick ? 0.09 : 0.2)));
     let fov = shot.fov + this.kick, x = this.x, y = shot.up, z = shot.back;
     let shift = 0, lx = this.x, ly = shot.ly, lz = shot.lz;
     if (menu) {
       const t = calm ? 0 : Math.sin(since * 0.25);
-      const tall = shot === SHOTS.tall;
+      const { tall } = this;
       x = t * 0.25; y = tall ? 1.95 : 2.05; z = tall ? 4 : 4.6; lx = 0; ly = tall ? 0.35 : 0.85; lz = -4; fov = tall ? 64 : 49;
     } else if (sim.phase === "finish" || sim.phase === "won") {
       const k = calm ? 1 : smoothstep(since / 1.2);
@@ -73,7 +81,7 @@ export class Stage {
       const half = Math.max((a1 - a0) / 2 + 0.05, Math.atan((Math.tan(Math.atan2(f.w / 2, dist))) / camera.aspect));
       // With the result panel open, the landmark moves to the free part of the screen.
       this.free = calm ? Number(panel) : this.free + (Number(panel) - this.free) * (1 - Math.exp(-dt / 0.25));
-      const tall = shot === SHOTS.tall;
+      const { tall } = this;
       const lift = tall ? Math.max(0, (a0 + a1) / 2 - (a1 + 0.06 - half)) * this.free : 0;
       const aim = (a0 + a1) / 2 - lift;
       if (!tall) shift = 0.2 * this.free;
@@ -84,7 +92,7 @@ export class Stage {
       ly = mixTo(ly, cy + Math.tan(aim) * (shot.back + 20)); lz = mixTo(lz, -20);
     }
     else if (sim.phase === "lost") { // the hero sits down facing the player, clear of the panel
-      const k = calm ? 1 : smoothstep((sim.phaseTime - 0.4) / 0.7), tall = shot === SHOTS.tall, mixTo = (a, b) => a + (b - a) * k;
+      const k = calm ? 1 : smoothstep((sim.phaseTime - 0.4) / 0.7), { tall } = this, mixTo = (a, b) => a + (b - a) * k;
       x = mixTo(x, sim.x); lx = mixTo(lx, sim.x); y = mixTo(y, tall ? 1.7 : 1.6); z = mixTo(z, tall ? 3.4 : 3.8); ly = mixTo(ly, tall ? -0.95 : 0.35); lz = mixTo(lz, -4);
       fov = mixTo(fov, tall ? 60 : 48);
       if (!tall) shift = 0.18 * k;

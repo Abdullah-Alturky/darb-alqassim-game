@@ -180,6 +180,56 @@ export const mood = {
   najran: { top: 0x4f9fc9, fog: 0xf5e6c4, road: 0xb9a07c, side: 0x9da25a, sun: 0xfff0cc, power: 1.15 },
 };
 
+// Night of lights: every city is played after sunset (docs/07-update-3-night-lights.md); ?night=0 shows the day.
+// Only the picture changes: speed, rows, hit boxes, sounds and stars stay the same.
+// mood: as above. air: light from the sky, from the ground, and its strength. party: bulb colours of the city.
+// veil: the curtain of light in the sky, low and high. reach: metres ahead of the hero at which the first bulbs wake.
+// lantern: strength of the light he carries. sparse: palms stand close together, so only some are lit.
+export const nights = {
+  buraydah: { // a festival of all colours
+    mood: { top: 0x0a1036, fog: 0x43315f, road: 0x43465f, side: 0x7a6467, sun: 0xaebcff, power: 0.5 },
+    air: { sky: 0x6f7fd0, ground: 0xc07a4a, power: 1.35 }, reach: 48, lantern: 26, veil: [0x1a8c9e, 0x5c3db8], sparse: false,
+    party: [0xffc966, 0xff5a48, 0xffc966, 0x5df08f, 0xffc966, 0x58c4ff, 0xffc966, 0xff72d2],
+  },
+  unaizah: { // amber and embers
+    mood: { top: 0x190f33, fog: 0x6b3b3c, road: 0x6b4a43, side: 0x8a5a40, sun: 0xffd0a0, power: 0.5 },
+    air: { sky: 0x8a74b8, ground: 0xd0803c, power: 1.35 }, reach: 48, lantern: 26, veil: [0xb0582a, 0x7a2f5c], sparse: true,
+    party: [0xffb03a, 0xff6b35, 0xffe0a0],
+  },
+  bukayriyah: { // green of the farms and gold of the wheat
+    mood: { top: 0x04202b, fog: 0x23504d, road: 0x54513f, side: 0x4f6440, sun: 0xb8ffe0, power: 0.5 },
+    air: { sky: 0x5fa8a0, ground: 0xa88a44, power: 1.3 }, reach: 48, lantern: 26, veil: [0x24a870, 0x1c6c8c], sparse: true,
+    party: [0x62f08a, 0xffd24a, 0xc4f56a],
+  },
+  arrass: { // turquoise of the water channels
+    mood: { top: 0x081a3e, fog: 0x31507c, road: 0x4f4a50, side: 0x46603f, sun: 0xa8d0ff, power: 0.5 },
+    air: { sky: 0x6a9ad8, ground: 0xa87a4c, power: 1.3 }, reach: 48, lantern: 26, veil: [0x1fa0b8, 0x2b56b0], sparse: true,
+    party: [0x55e6e0, 0xffd58a, 0x5aa8ff],
+  },
+  riyadh: { // violet city lights
+    mood: { top: 0x0d0a2e, fog: 0x4d2f7c, road: 0x383b52, side: 0x50506a, sun: 0xc0b8ff, power: 0.55 },
+    air: { sky: 0x7a70d8, ground: 0x9a6a8a, power: 1.35 }, reach: 48, lantern: 26, veil: [0x6a3fd0, 0x2f5fd0], sparse: true,
+    party: [0xb48cff, 0xfff0d0, 0x5cc8ff],
+  },
+  jeddah: { // coral and sea
+    mood: { top: 0x0a1a3e, fog: 0x74405c, road: 0x6a6266, side: 0x7e7070, sun: 0xffc8b8, power: 0.5 },
+    air: { sky: 0x7488d0, ground: 0xc8806c, power: 1.35 }, reach: 48, lantern: 26, veil: [0xc05a6a, 0x3a4fa8], sparse: true,
+    party: [0xff8468, 0x58ecd8, 0xfff0d0],
+  },
+  alula: { // rose and copper on the rocks
+    mood: { top: 0x070a22, fog: 0x55304a, road: 0x71503f, side: 0x74462f, sun: 0xffc0b0, power: 0.45 },
+    air: { sky: 0x6a62a8, ground: 0xb8643c, power: 1.25 }, reach: 48, lantern: 26, veil: [0x9c3f78, 0x3a2f90], sparse: true,
+    party: [0xff8f4d, 0xff6c95, 0xffd9a0],
+  },
+  najran: { // orange and lime of the citrus farms
+    mood: { top: 0x0a1c30, fog: 0x46503f, road: 0x5c5244, side: 0x56603a, sun: 0xffe8b0, power: 0.5 },
+    air: { sky: 0x7490b0, ground: 0xb88844, power: 1.35 }, reach: 48, lantern: 26, veil: [0x7aa034, 0x246a80], sparse: true,
+    party: [0xff9a2e, 0xc8f25a, 0xfff0d0],
+  },
+};
+for (const { mood: m } of Object.values(nights)) m.night = true;
+export const padColors = [0xffd84a, 0x4df08c, 0x4cc0ff, 0xff66d0]; // in this order, again and again
+
 // Drum rhythm, our own composition. 16 steps in a bar, 4 to a beat; digits are levels from 1 to 9, dots are silence.
 // Every groove has three layers of two alternating bars.
 const level = (t) => [...t].map((c) => (c === "." ? 0 : Number(c) / 9));

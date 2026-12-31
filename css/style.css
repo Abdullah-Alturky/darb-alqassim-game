@@ -101,6 +101,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .intro { text-align: center; }
 .intro h1 { line-height: 1.15; text-shadow: 0 0 18px rgba(255, 255, 255, .55); }
 .intro p { font-size: var(--size-sub); font-weight: 600; text-shadow: 0 0 10px rgba(255, 255, 255, .8); }
+.night .start .intro { color: #ffe9b8; }
+.night .start .intro h1, .night .start .intro p { text-shadow: 0 2px 4px rgba(10, 12, 40, .9), 0 0 18px rgba(10, 12, 40, .8); }
 .actions { display: grid; gap: var(--gap); width: min(100%, 340px); padding-bottom: 8px; text-align: center; }
 .actions .note:not(:empty) { justify-self: center; padding: 6px 14px; border-radius: 10px; background: var(--card); }
 .tiny { justify-self: center; padding: 4px 18px; font-size: var(--size-small); min-height: 44px; background: rgba(255, 246, 227, .88); }

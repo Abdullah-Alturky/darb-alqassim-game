@@ -1,6 +1,6 @@
 // Everything visible in one level. Reads the simulation, never changes it.
 import * as THREE from "../vendor/three/three.module.js";
-import { LANE_X, MOVE, VIEW, SPRAY, BAR_GONE, mood as moods } from "./data.js";
+import { LANE_X, MOVE, VIEW, SPRAY, BAR_GONE, mood as moods, nights } from "./data.js";
 import { moverX } from "./course.js";
 import { make } from "./geo.js";
 import { buildObstacle, camel, COATS, date, kleija, marks } from "./obstacles.js";
@@ -14,14 +14,17 @@ import { boardAtlas, BOARD } from "./textures.js";
 import { Hero } from "./hero.js";
 import { People } from "./people.js";
 import { Chase } from "./chase.js";
+import { Night, edges } from "./night.js";
 
 const MARK_BEFORE = 3;
 const SHADOWS = 60;
 
 export class World {
-  constructor(course) {
+  // night: false shows the day in a city that has a night.
+  constructor(course, { night = true } = {}) {
     this.course = course;
-    const mood = this.mood = moods[course.id];
+    const dark = night ? nights[course.id] : null;
+    const mood = this.mood = dark?.mood ?? moods[course.id];
     const scene = this.scene = new THREE.Scene();
     scene.fog = new THREE.Fog(mood.fog, VIEW.fogNear, VIEW.fogFar);
     scene.background = new THREE.Color(mood.fog);
@@ -29,10 +32,11 @@ export class World {
     const hemi = new THREE.HemisphereLight(new THREE.Color(mood.top).lerp(new THREE.Color(0xffffff), 0.65), new THREE.Color(mood.side).lerp(new THREE.Color(0xffffff), 0.35), 0.9 * 2.1);
     const sun = new THREE.DirectionalLight(new THREE.Color(mood.sun).lerp(new THREE.Color(0xffffff), 0.4), mood.power * 2.3);
     sun.position.set(5, 11, 9);
+    if (dark) { hemi.color.setHex(dark.air.sky); hemi.groundColor.setHex(dark.air.ground); hemi.intensity = dark.air.power; }
     scene.add(hemi, sun);
 
     this.sky = skyDome(mood.top, mood.fog);
-    this.sky.add(heavens(course.id));
+    this.sky.add(heavens(dark ? "night" : course.id));
     scene.add(this.sky);
     // Road space: moved towards the camera by the travelled distance.
     const road = this.road = new THREE.Group();
@@ -56,13 +60,17 @@ export class World {
       new Strip(make(decor[type].fn), mat, list, road, decor[type].half * 1.3));
     const byType = {};
     for (const o of course.obstacles) (byType[o.type] ??= []).push(o);
-    for (const [type, list] of Object.entries(byType)) this.strips.push(new Strip(make((b) => buildObstacle(b, type)), mat, list, road, 1, list[0].kind === "S" ? BAR_GONE : undefined));
+    // At night whatever can hurt is a little brighter than the rest.
+    const hazard = this.hazard = dark ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2c2018 }) : mat;
+    const behind = (list) => (list[0].kind === "S" ? BAR_GONE : undefined);
+    for (const [type, list] of Object.entries(byType)) this.strips.push(new Strip(make((b) => buildObstacle(b, type)), hazard, list, road, 1, behind(list)));
 
     const flat = this.flat = new THREE.MeshBasicMaterial({ vertexColors: true });
     for (const kind of "JSB") {
       const list = course.obstacles.filter((o) => o.kind === kind).map((o) => ({ s: o.s - MARK_BEFORE, x: o.x }));
       if (list.length) this.strips.push(new Strip(make(marks[kind]), flat, list, road));
     }
+    if (dark) for (const list of Object.values(byType)) this.strips.push(new Strip(make(edges[list[0].kind], list[0].box.y1), flat, list, road, 1, behind(list)));
     if (course.boosts.length) this.strips.push(new Strip(make(marks.boost), flat, course.boosts, road));
     this.moverMarks = pool(make(marks.B), flat, 12, road);
 
@@ -90,12 +98,13 @@ export class World {
     // Air lines beside the track during a boost.
     this.lines = pool(new THREE.BoxGeometry(0.035, 0.035, 2.4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }), 10, scene);
 
-    this.finish = new FinishLandmark(course, mood, scene);
+    this.finish = new FinishLandmark(course, mood, scene, Boolean(dark));
     this.backdrop = backdrops[course.id] ? new Backdrop(course, backdrops[course.id], mood, scene) : null;
-    this.drift = new Drift(course.id, scene);
+    this.drift = new Drift(course.id, scene, Boolean(dark));
     this.hero = new Hero();
     scene.add(this.hero.root);
     this.total = course.dates.length;
+    this.night = dark ? new Night(this) : null;
   }
 
   buildSigns(signs) {
@@ -127,9 +136,9 @@ export class World {
 
   buildMovers() {
     const { mover } = this.course.meta;
-    const add = (fn, cap = 8, material = this.mat) => pool(make(fn), material, cap, this.road);
+    const add = (fn, cap = 8, material = this.hazard) => pool(make(fn), material, cap, this.road);
     if (mover === "teacherChase") {
-      this.chase = new Chase(this.course, this.plan, this.mat, this.road);
+      this.chase = new Chase(this.course, this.plan, this.hazard, this.road);
       this.moverPools = [];
     } else if (mover === "camel") {
       this.camels = COATS.map((c) => [0, 1].map((pose) => add((b) => camel(b, c, { pose }), 6)));
@@ -185,7 +194,7 @@ export class World {
     finish(this.moverMarks, nMarks);
   }
 
-  // view: { mode, calm, low, face, setback }
+  // view: { mode, calm, low, face, setback, pixels }
   update(sim, dt, time, view) {
     const { s } = sim, { course } = this;
     this.road.position.z = s;
@@ -232,6 +241,7 @@ export class World {
       lean: sim.laneT < 1 ? Math.sign(LANE_X[sim.lane] - sim.laneFrom) * 0.18 : 0,
       blink: sim.protect > 0 && sim.phase !== "lost", calm: view.calm, share: sim.dates / this.total, face: view.face,
     });
+    this.night?.update(sim, dt, time, view);
   }
 
   // Near miss: a small puff at the hero's side.
