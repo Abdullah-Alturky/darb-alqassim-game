@@ -28,9 +28,9 @@ export function finish(mesh, count) {
 
 // list: [{ s, x, y?, ry?, sx?, sy?, sz? }] sorted by s. The parent group is moved by the travelled distance.
 export class Strip {
-  constructor(geometry, material, list, parent, half = 1) {
+  constructor(geometry, material, list, parent, half = 1, behind = -VIEW.recycle + half) {
     this.list = list;
-    this.behind = -VIEW.recycle + half;
+    this.behind = behind; // metres after which a passed thing is no longer drawn
     this.lo = this.hi = -1;
     let cap = 0;
     for (let a = 0, b = 0; b < list.length; b++) {

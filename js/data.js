@@ -40,7 +40,7 @@ export const BOXES = {
 // Real height of the jump obstacles that are lower than the maximum.
 export const JUMP_HEIGHTS = {
   dateCrates: 0.7, ghadaBush: 0.75, waterChannel: 0.35,
-  wheatSheaves: 0.7, roadBarrier: 0.8, cargoBoxes: 0.75, lowRock: 0.75,
+  wheatSheaves: 0.7, roadBarrier: 0.8, cargoBoxes: 0.75, lowRock: 0.75, citrusCrates: 0.68,
 };
 
 export const PICKUP = { date: 0.7, kleija: 0.9, kleijaY: 0.95 };
@@ -79,6 +79,9 @@ export const patterns = {
   C2: ["BBS|R", "SBB|L", "BBJ|R"],
   C3: ["BJB|C", "SSS|C", "JBB|L", "B.B|C"],
   C4: ["SBB|L", "JJJ|C", "BBS|R"],
+  C5: ["SJB|L", "BSJ|C", "JBS|R"],
+  C6: ["JJJ|R", "BBS|R", "SSS|R"],
+  C7: ["JBB|L", "SSS|C", "BBJ|R"],
   T_GO: [".B.|R", "JJJ|C", "...|C", "SSS|C", "...|C", "...|R||lL"],
   GO: ["...|C|||R"],
   D1: ["JB.|R", "B.J|C", ".BJ|L"],
@@ -90,8 +93,11 @@ export const patterns = {
   M6: ["...|C", "B..|R||rC"],
   M7: ["...|L", "S.J|L||lC"],
   M8: ["...|C", ".B.|L||rR"],
+  M9: ["...|C", "BJ.|C||rR"],
+  M10: ["...|L", "BS.|C||rR"],
 };
 
+// "Normal" mode: the seven cities exactly as they were published before the fast mode. Do not retune them.
 export const levels = {
   buraydah:   { v0: 12, v1: 16,   gap: 20,   seq: "T_GO A1 A3 M8 GO A2 A5 REST_K D6 M1 A6 GO~ A4 M4 D1 REST_K B2 M8~ A2~ D6~ B1" },
   unaizah:    { v0: 13, v1: 17.5, gap: 20.5, seq: "A2 D6 M1 A5 GO D1 M8 A6 REST_K B2 M4 D6~ B4 GO~ D1~ M3 B1 REST_K A4 M6 D2 A2~ B2~ D1" },
@@ -100,9 +106,31 @@ export const levels = {
   riyadh:     { v0: 16, v1: 20.5, gap: 21.5, seq: "D2 M6 B7 D4 GO B3 M5 D5 C1 REST_K B6 M7 D3 B1 GO~ D1 M6~ C2 D4~ REST_K M5~ B7~ D5~ B3~ C1 M7~ D3~ B4 D2" },
   jeddah:     { v0: 17, v1: 21.5, gap: 22,   seq: "B6 M7 D5 C1 GO B3 M6 D4 C2 D3 REST_K M5 B7 D2 C4 GO~ D5~ M6~ B6~ C3 D1 M7~ D4~ C1 B3~ D3~ M5~ C2~ B7 D5 B4" },
   alula:      { v0: 18, v1: 22.5, gap: 22.5, seq: "D4 M6 C2 B7 GO D5 M5 C3 D3 B6 M7 C1 D2~ REST_K C4 M6~ D5~ B3 GO~ C2~ M5~ D4~ C1 B7~ M7~ D3~ C3~ D1 M6 D5 C4~ B6~ D2" },
+  najran:     { v0: 17.5, v1: 22, gap: 22.3,  seq: "B7 M9 D5 C1 GO D4 M10 B3 C5 REST_K M9~ C4 D2 B6 M6 C2 GO~ D5~ M10~ C1~ B7~ D3 M9 C4~ B3~ REST_K C6 M10 D4~ C3 M9~ D5 B6~ B4 D2" },
 };
 
+// "Fast" mode: every city runs at the speed of Najran, as the owner asked; the cities differ by their rows (docs/06-update-2-najran.md, section 9).
+// settle: metres before the hero at which a moving obstacle stands in its lane; without it the city's own number counts.
+const PACE = { v0: 22.4, v1: 25.7, gap: 22.3, settle: 45 };
+export const fastLevels = {
+  buraydah:   { ...PACE, seq: "T_GO A1 A3 M8 GO A2 D6 A5 REST_K D1 M1 A6 D6~ GO~ A4 M4 D1~ A6~ REST_K B2 M8~ A2~ A5~ D1~ A5 M1~ D6~ A6 B1~ REST_K A4~ D1 D6 D1 B1" },
+  unaizah:    { ...PACE, seq: "A2 D6 M1 A5 D1 GO D2 M8 A6 B5 REST_K B2 M4 D6~ B4 D4 GO~ D1~ M3 B1 D2~ REST_K A4 M6 D2 A2~ D6 M8~ B5~ D1~ B4~ D4~ B7 B2~ D1" },
+  bukayriyah: { ...PACE, seq: "D6 M6 D1 B1 B7 GO D4 M7 D2 B4 B3 REST_K D5 M9 D6~ B5 GO~ D3 M7~ B7~ D1~ B3~ REST_K M6~ D2~ D4~ B2 M7~ D4 M9~ B7 D2 B6 B1 D6" },
+  arrass:     { ...PACE, seq: "D1 M2 D4 B2 B7 GO B1 D5 M7 B5 B3 REST_K D3 M9 D2 B7~ C1 GO~ D1~ M2~ D4~ B4 C4 REST_K B6 M7~ D5~ C1~ D2 M9~ D3~ B7 C1~ B6~ B1 D2~" },
+  riyadh:     { ...PACE, seq: "D2 M9 B7 D4 C5 GO B3 M5 D5 C1 B6 REST_K C4 M7 D2 B1 C7 GO~ B6 M9~ C2 D4~ REST_K M5~ B7~ D5~ B3~ C1 M7~ D3~ C6 B4 D2" },
+  jeddah:     { ...PACE, seq: "B6 M7 D5 C1 C5 GO B3 M9 D4 C2 C6 REST_K M5 B7 C7 C4 GO~ D5~ M10 B6~ C3 C1~ C5~ M7~ D4~ C2~ B3~ B1~ M5~ B5~ B7 C6~ D5 B4" },
+  alula:      { ...PACE, seq: "D4 M9 C2 B7 C5 GO D5 M5 C3 C6 B6 M7 C1 C7 REST_K C4 M10~ D5~ B3 C5~ GO~ C2~ M5~ D4~ C1 B7~ C4~ M7~ B6 C3~ C6~ M9~ C1 C2 D5 C4~ B6~ D2" },
+  najran:     { ...PACE, seq: "C1 M9 B7 C5 GO D5 M10 C2 C6 B3 M9~ C4 REST_K C7 D4 M10~ B6 C3 GO~ C1~ M9 C5~ D5~ M6 C2~ B7~ C6~ REST_K M10 C4~ B3~ M9~ C7~ D4~ C1 B6~ D3" },
+};
+
+// The choice above the cities on the map. The first visit starts with defaultMode.
+export const modes = { normal: { name: "عادي", levels }, fast: { name: "سريع", levels: fastLevels } };
+export const defaultMode = "fast";
+
 // The last rows run faster; the date arcs follow because the factor is part of course.speed.
+// Bars to slide under reach up to the camera: they are drawn until the hero is this many metres past them, so that they
+// never cover him and the road. Their hit boxes know nothing about it.
+export const BAR_GONE = 0.8;
 export const FINAL = { factor: 1.10, rows: 9, rampIn: 20, rampOut: 30 };
 
 // Score. It never changes the stars.
@@ -117,6 +145,7 @@ export const difficulty = {
   buraydah: { level: 1, text: "سهلة" }, unaizah: { level: 2, text: "متوسطة" }, bukayriyah: { level: 2, text: "متوسطة" },
   arrass: { level: 3, text: "صعبة" }, riyadh: { level: 3, text: "صعبة" },
   jeddah: { level: 4, text: "صعبة جدا" }, alula: { level: 4, text: "صعبة جدا" },
+  najran: { level: 4, text: "صعبة جدا" },
 };
 
 export const levelMeta = [
@@ -127,7 +156,11 @@ export const levelMeta = [
   { id: "riyadh", seed: 4, region: "cities", name: "الرياض", J: ["roadBarrier"], S: ["khokhaDoor"], B: ["roadSign"], mover: "goldBall", motion: "roll", settle: 36, finish: "kingdomCentre", dEnd: 48 },
   { id: "jeddah", seed: 5, region: "cities", name: "جدة", J: ["cargoBoxes"], S: ["lowRoshan"], B: ["spiceSacks"], mover: "waterSpray", motion: "spray", settle: 38, finish: "kingFahdFountain", dEnd: 85 },
   { id: "alula", seed: 6, region: "cities", name: "العلا", J: ["lowRock"], S: ["rockArch"], B: ["tallRock"], mover: "rollingRock", motion: "roll", settle: 39, finish: "maraya", dEnd: 40 },
+  { id: "najran", seed: 8, region: "cities", name: "نجران", J: ["citrusCrates"], S: ["mudGate"], B: ["ukhdudStones"], mover: "teacherChase", motion: "cross", settle: 38, finish: "najranSchool", dEnd: 36 },
 ];
+
+// Water jets: metres ahead of the settled jet at which the first one shows, and at which it changes lanes.
+export const SPRAY = { show: 7, change: 4 };
 
 // The play order is the order of the list. "seed" fixes the scenery of a level and never changes.
 levelMeta.forEach((m, i) => { m.order = i + 1; });
@@ -144,6 +177,7 @@ export const mood = {
   riyadh: { top: 0x1d2350, fog: 0x7c5c9c, road: 0x4a4e5c, side: 0x5b5f70, sun: 0xc9ccff, power: 0.9 },
   jeddah: { top: 0x34458c, fog: 0xff9e7a, road: 0xc9b79c, side: 0xd8c7aa, sun: 0xffc29a, power: 1.0 },
   alula: { top: 0x2c7fc4, fog: 0xf3d9bd, road: 0xd9a878, side: 0xc9743f, sun: 0xffebd0, power: 1.2 },
+  najran: { top: 0x4f9fc9, fog: 0xf5e6c4, road: 0xb9a07c, side: 0x9da25a, sun: 0xfff0cc, power: 1.15 },
 };
 
 // Drum rhythm, our own composition. 16 steps in a bar, 4 to a beat; digits are levels from 1 to 9, dots are silence.
@@ -169,8 +203,10 @@ const grooves = {
 };
 export const drums = {
   steps: 16, perBeat: 4, level: 0.34,
-  tempo: (v) => Math.max(100, Math.min(168, 100 + (v - 12) * 68 / 14)),
-  groove: { buraydah: "square", unaizah: "rolling", bukayriyah: "walking", arrass: "walking", riyadh: "square", jeddah: "rolling", alula: "walking" },
+  // Speeds that give the slowest and the fastest beat. The end is the fastest city with a boost.
+  range: { normal: [12, 26], fast: [14.4, 30.3] },
+  tempo(v, mode = "normal") { const [from, to] = this.range[mode]; return Math.max(100, Math.min(168, 100 + (v - from) * 68 / (to - from))); },
+  groove: { buraydah: "square", unaizah: "rolling", bukayriyah: "walking", arrass: "walking", riyadh: "square", jeddah: "rolling", alula: "walking", najran: "square" },
   layer: (s, course) => (s >= course.finalFrom ? 2 : s >= 0.35 * course.L ? 1 : 0),
   grooves,
   fill: { steps: 7, ...beat("9.9.9.9", ".6.6.79", "..3.3.3") },
@@ -178,7 +214,7 @@ export const drums = {
 
 // Tutorial rows of the first level.
 export const hints = {
-  distance: 28,
+  distance: { normal: 28, fast: 50 },
   rows: {
     0: { touch: "اسحب يمين أو يسار", keys: "اضغط السهم الأيمن أو الأيسر" },
     1: { touch: "اسحب لأعلى واقفز", keys: "اضغط السهم الأعلى واقفز" },
@@ -233,6 +269,34 @@ export const crowds = {
 };
 export const finishCrowd = { side: 6, who: ["manGhutra", "woman", "child", "manShemagh", "elderBisht", "manGhutra"], from: 2, to: 17, x: [6.4, 7.6] };
 
+// Najran: students run after their teacher to hand in their homework (docs/06-update-2-najran.md, sections 4 and 8).
+export const chase = {
+  packs: [0x2f6fd6, 0xf28c1e, 0x8a3fb0, 0x17a589], books: [0xffffff, 0xffe35a, 0xbdf0ff],
+  cross: 3,                                    // students in the group that crosses the road
+  scale: 1.14,                                 // on the way they are drawn a little larger, to be read at full speed
+  side: {                                      // chases beside the road, in the hero's direction
+    students: [4, 3, 5], pace: 0.85,           // pace: their share of the hero's speed
+    x: 4.7, sway: 0.25, gap: 1.7, lead: 3.4,   // lead: the teacher's distance before the first student
+    first: 132, every: 140, until: 60,         // metres: first meeting, between meetings, and before the finish
+    start: 21, least: 16, search: 80,          // they set off when the hero is this near, so he runs beside them for 3 to 4 s
+    ahead: 96, behind: 8, clear: 7,            // seen from and to; free space around the rows that cross from their side
+  },
+  finish: { at: 11, x: [0.95, -1.05, 2.1, -2.15, 3.2, -3.25] }, // the teacher first
+};
+// Najrani words chosen by the owner of the game: keep the spelling. Recordings: audio/words/<key>-1.wav,
+// played whole and unchanged, in the owner's own voice.
+export const chaseWords = { wenghadi: "وين غادي؟", kubbah: "كبه!", aqdayt: "اقديت!" };
+// A student asks and the teacher answers. gap: seconds between questions; time: least seconds on screen; pause: before the answer;
+// range: metres to the speaker when a question starts, beside the road and in a crossing row; until: the teacher still answers
+// from here on; last: a bubble goes; top: height of the bubble's tail.
+// The recording of "اقديت!" begins with a second of other sounds, so it starts "early" seconds before the arch, and the word
+// comes with the first notebooks. The win sound and the result wait for its end, "wait" seconds at most.
+export const chaseTalk = {
+  ask: "wenghadi", answer: "kubbah", finish: { key: "aqdayt", early: 0.75, time: 1.9, wait: 3 },
+  gap: [2, 3], time: 1.3, pause: 0.15, range: { side: [11, 38], row: [38, 60] }, until: { side: 11, row: 50 }, last: 4,
+  top: { student: 2.3, teacher: 2.15 },
+};
+
 export const facts = {
   buraydah: { title: "برج مياه بريدة", text: "يبلغ ارتفاع البرج 66 مترا." },
   unaizah: { title: "منتزه الغضا", text: "مسجل في غينيس كأكبر حديقة نباتية للغضا." },
@@ -241,4 +305,5 @@ export const facts = {
   riyadh: { title: "قصر المصمك", text: "في باب القصر فتحة صغيرة تسمى الخوخة." },
   jeddah: { title: "نافورة الملك فهد", text: "يصل ماء النافورة إلى نحو 312 مترا." },
   alula: { title: "مرايا", text: "واجهة المبنى من 9740 لوحا عاكسا." },
+  najran: { title: "قصر العان", text: "قصر من الطين يتكون من أربعة أدوار، وحوله سور وأبراج مراقبة." },
 };

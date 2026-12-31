@@ -1,7 +1,7 @@
 // Turns the pattern text of a level into positioned rows, obstacles and collectibles.
 import {
-  LANE_X, FIRST_ROW, LAST_STRETCH, MOVE, BOXES, JUMP_HEIGHTS, PICKUP, FINAL,
-  patterns, levels, metaOf,
+  LANE_X, FIRST_ROW, LAST_STRETCH, MOVE, BOXES, JUMP_HEIGHTS, PICKUP, FINAL, SPRAY,
+  patterns, modes, metaOf,
 } from "./data.js";
 
 const LANES = "LCR";
@@ -65,20 +65,20 @@ function moverPaths(movers, motion) {
 }
 
 export function moverX(m, d) {
-  if (m.motion === "spray") return d > m.settle + 4 ? m.fromX : m.toX;
+  if (m.motion === "spray") return d > m.settle + SPRAY.change ? m.fromX : m.toX;
   return m.fromX + (m.toX - m.fromX) * smoothstep((m.settle + 24 - d) / 24);
 }
 
-export function buildCourse(id) {
-  const level = levels[id];
-  const meta = metaOf(id);
+export function buildCourse(id, mode = "normal") {
+  const level = modes[mode].levels[id];
+  const meta = metaOf(id), settle = level.settle ?? meta.settle;
   const rows = level.seq.split(" ").flatMap(expandPattern);
   const N = rows.length;
   const L = FIRST_ROW + (N - 1) * level.gap + LAST_STRETCH;
   const finalFrom = FIRST_ROW + (N - FINAL.rows - 1) * level.gap;
   const final = (s) => 1 + (FINAL.factor - 1) * clamp01((s - finalFrom) / FINAL.rampIn) * clamp01((L - s) / FINAL.rampOut);
   const course = {
-    id, level, meta, rows, L, N, obstacles: [], movers: [], dates: [], kleijas: [],
+    id, mode, level, meta, rows, L, N, obstacles: [], movers: [], dates: [], kleijas: [],
     finalFrom,
     coast: id === "jeddah" ? 0.55 * L : Infinity, // from here the left side is sea
     speed: (s) => speedAt(level, L, s) * final(s),
@@ -100,7 +100,7 @@ export function buildCourse(id) {
     });
 
     moverPaths(row.movers, meta.motion).forEach((p, k) => {
-      const m = { ...p, type: meta.mover, motion: meta.motion, settle: meta.settle,
+      const m = { ...p, type: meta.mover, motion: meta.motion, settle,
         kind: "M", s: row.s, box: BOXES.M, row: i, variant: (i + k) % 3 };
       row.moving.push(m); course.movers.push(m);
     });

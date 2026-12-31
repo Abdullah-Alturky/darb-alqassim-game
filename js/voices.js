@@ -51,10 +51,11 @@ export class Voices {
   }
 
   // pan: -1 left to 1 right. Returns its length in seconds, or 0 when it is not heard.
-  say(key, { hero = false, level = 0.7, pan = 0, vary = 0.02, rate = 1 } = {}) {
+  // whole: nothing may cut this word short, and it takes no place from the others.
+  say(key, { hero = false, level = 0.7, pan = 0, vary = 0.02, rate = 1, whole = false } = {}) {
     const takes = this.takes.get(key);
     if (!takes?.length) return 0;
-    const drop = admit(this.playing, key, hero);
+    const drop = admit(whole ? this.playing.filter((p) => p.key === key) : this.playing.filter((p) => !p.whole || p.key === key), key, hero);
     if (drop === null) return 0;
     if (drop) this.cut(drop);
     const { ctx } = this, i = this.last[key] = pickTake(takes.length, this.last[key] ?? -1);
@@ -65,7 +66,7 @@ export class Voices {
     let tail = source.connect(gain), panner = null;
     if (!hero && ctx.createStereoPanner) { panner = ctx.createStereoPanner(); panner.pan.value = Math.max(-1, Math.min(1, pan)); tail = tail.connect(panner); }
     tail.connect(this.output);
-    const entry = { key, hero, source, gain, panner, even: takes[i].even };
+    const entry = { key, hero, whole, source, gain, panner, even: takes[i].even };
     this.playing.push(entry);
     source.onended = () => { this.playing = this.playing.filter((p) => p !== entry); tail.disconnect(); };
     source.start();
@@ -79,7 +80,7 @@ export class Voices {
       p.panner?.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), this.ctx.currentTime, 0.05);
     }
   }
-  hush() { for (const p of [...this.playing]) if (!p.hero) this.cut(p); }
+  hush() { for (const p of [...this.playing]) if (!p.hero && !p.whole) this.cut(p); }
 
   cut(entry) {
     const t = this.ctx.currentTime;

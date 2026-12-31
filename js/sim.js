@@ -6,8 +6,8 @@ const MAX_STEP = 1 / 60;
 const MAX_FRAME = 0.1;
 
 export class Sim {
-  constructor(levelId) {
-    this.course = buildCourse(levelId);
+  constructor(levelId, mode) {
+    this.course = buildCourse(levelId, mode);
     this.reset();
   }
 

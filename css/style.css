@@ -137,7 +137,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .thumb .silhouette { width: 74%; height: auto; }
 .thumb bdi { position: absolute; top: -5px; right: -7px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: var(--text); color: #fff; font-size: 14px; font-weight: 800; }
 .silhouette .cut { fill: var(--bg); }
-.city-unaizah, .city-bukayriyah { background: #FFCB8A; } .city-arrass { background: #F7C9BB; }
+.city-unaizah, .city-bukayriyah { background: #FFCB8A; } .city-arrass { background: #F7C9BB; } .city-najran { background: #CFE0A6; }
 .route .city-riyadh { background: #A79AC9; } .route .city-jeddah { background: #FFB59A; }
 .card b { display: block; font-size: 24px; line-height: 1.3; }
 .small .card b { font-size: 20px; }
@@ -149,6 +149,13 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .dots .on { background: #fff; }
 .first { position: absolute; bottom: 8px; inset-inline-end: 10px; padding: 0 10px; border-radius: 9px; background: var(--star); color: var(--text); font-size: var(--size-small); font-weight: 800; font-style: normal; }
 .lead { color: var(--text-soft); }
+/* Normal or fast. The chosen one is filled, raised and ticked. */
+.choice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px var(--gap); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; width: min(100%, 340px); padding: 4px; border-radius: 18px; background: var(--secondary); }
+.modes button { display: flex; align-items: center; justify-content: center; gap: 6px; background: transparent; box-shadow: none; }
+.modes .tick { width: 22px; height: 22px; visibility: hidden; }
+.modes [aria-pressed="true"] { background: var(--primary); color: var(--primary-text); box-shadow: 0 3px 0 var(--edge-primary); }
+.modes [aria-pressed="true"] .tick { visibility: visible; }
 .map h2 { margin-top: 2px; }
 .skyline { display: none; }
 .again { justify-self: center; margin-top: 6px; }
@@ -226,7 +233,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .fact { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 12px; text-align: start; background: #fff; border: 2px solid #E3D2A6; border-radius: 16px; padding: 9px 12px; }
 .route { display: flex; justify-content: space-between; position: relative; margin-block: 6px; }
 .route::before { content: ""; position: absolute; inset: 50% 14px auto; border-top: 4px solid var(--primary); translate: 0 -50%; }
-.route .thumb { width: 12.5%; border-radius: 50%; }
+.route .thumb { width: 11.5%; border-radius: 50%; }
 .route .silhouette { width: 62%; }
 .confetti { position: absolute; inset: 0; margin: 0 !important; width: 100%; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; border: 7px solid transparent; border-top: 0; border-bottom: 12px solid var(--c); animation: drop 6s linear var(--d) infinite; }
@@ -238,8 +245,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 /* Landscape, and wide screens. */
 @media (orientation: landscape), (min-width: 900px) {
   .cards { grid-template-columns: repeat(3, 1fr); }
-  #cards-qassim { grid-template-columns: repeat(4, 1fr); }
-  #cards-qassim .card > span:nth-last-of-type(2) { padding-top: 24px; }
+  #cards-qassim, #cards-cities { grid-template-columns: repeat(4, 1fr); }
+  .cards .card > span:nth-last-of-type(2) { padding-top: 24px; }
   .first { inset: -13px auto auto 14px; }
   .cards::before { inset: 50% 30px auto 30px; border-inline-start: 0; border-block-start: 6px solid var(--clay); }
 }
@@ -277,8 +284,8 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
   .card { gap: 8px; padding: 6px 10px; grid-template-columns: 58px 1fr; }
   .small .card { grid-template-columns: 58px 1fr; }
   .card b { font-size: 18px; white-space: nowrap; }
-  #cards-qassim { gap: 8px; }
-  #cards-qassim .card { grid-template-columns: 40px 1fr; gap: 6px; padding: 6px 7px; }
+  .cards { gap: 8px; }
+  .cards .card { grid-template-columns: 40px 1fr; gap: 6px; padding: 6px 7px; }
   .level { padding: 0 6px; font-size: 13px; gap: 4px; }
   .dots i { width: 5px; height: 5px; }
   .lead { display: none; }
@@ -299,7 +306,7 @@ button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
   .screen[data-screen="map"] { background: linear-gradient(var(--bg) 55%, #DDEBE4 calc(100% - 70px), #DCC498 calc(100% - 70px)); }
   .map { margin-top: 0; }
   .skyline { position: absolute; inset: auto 4% 70px; margin: 0 !important; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
-  .skyline .silhouette { display: block; width: 11vw; height: auto; }
+  .skyline .silhouette { display: block; width: 10vw; height: auto; }
   .skyline .sky-buraydah { color: #C98A3D; } .skyline .sky-unaizah, .skyline .sky-bukayriyah { color: #B58455; } .skyline .sky-arrass { color: #A8764A; }
-  .skyline .sky-riyadh { color: #7F93A8; } .skyline .sky-jeddah { color: #7DB4C6; } .skyline .sky-alula { color: #A8522F; }
+  .skyline .sky-riyadh { color: #7F93A8; } .skyline .sky-jeddah { color: #7DB4C6; } .skyline .sky-alula { color: #A8522F; } .skyline .sky-najran { color: #9C6B3F; }
 }

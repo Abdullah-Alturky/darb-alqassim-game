@@ -2,7 +2,7 @@
 // Local space: centre of the lane at x = 0, ground at y = 0, the player looks from +Z.
 import * as THREE from "../vendor/three/three.module.js";
 import { Builder } from "./geo.js";
-import { MUD } from "./landmarks.js";
+import { MUD, ukhdudStone } from "./landmarks.js";
 
 const { PI } = Math;
 
@@ -254,6 +254,32 @@ const builders = {
     const c = (x, y) => (Math.floor(y * 2.4) % 2 ? 0xa8492a : 0xc4633b);
     b.rough(new THREE.CylinderGeometry(0.6, 0.86, 2.2, 9, 5), 0.08, 9, c, 0, 1.08, 0, { sz: 0.66 });
     b.sedu(1.7, 0, 0.16, 0.6);
+  },
+
+  citrusCrates(b) {
+    for (const x of [-0.635, 0, 0.635]) {
+      crate(b, 0.61, 0.5, 0.86, x, 0, 0, 0xc09155, 0xd9771c, 0);
+      for (let i = 0; i < 4; i++) b.sph(0.15, x ? 0xf2901d : 0xf5c832, x + (i % 2 ? 0.13 : -0.13), 0.53, (i > 1 ? 0.19 : -0.17) + (i % 2) * 0.05, { ws: 5, hs: 3 });
+    }
+    b.box(0.1, 0.02, 0.06, 0x4f8a3a, 0.1, 0.675, 0.12, { ry: 0.6 });
+    b.sedu(1.88, 0, 0.14, 0.46);
+  },
+
+  mudGate(b) {
+    const white = 0xf7f2e6;
+    for (const x of [-1.0, 1.0]) { b.box(0.2, 1.4, 0.42, MUD.wall, x, 0.7, 0); b.box(0.24, 0.12, 0.46, MUD.shade, x, 0.06, 0); }
+    b.box(2.2, 1.45, 0.4, (x, y) => (y > 2 ? MUD.light : MUD.wall), 0, 2.0, 0);
+    for (const y of [1.62, 1.98, 2.34]) b.box(2.22, 0.06, 0.43, 0x9a7046, 0, y, 0);
+    b.box(2.2, 0.2, 0.5, white, 0, 2.72, 0);
+    for (const x of [-0.92, 0, 0.92]) b.merlon(0.34, 0.34, 0.4, white, x, 2.8, 0);
+    for (const x of [-0.5, 0.5]) { b.box(0.44, 0.56, 0.04, white, x, 2.0, 0.21); b.box(0.24, 0.36, 0.05, MUD.hole, x, 2.0, 0.22); }
+    b.sedu(2.16, 0, 1.29, 0.24);
+  },
+
+  ukhdudStones(b) {
+    [[-0.46, 0, 0.92], [0.46, 0, 0.92], [-0.62, 1, 0.6], [0.3, 1, 1.2], [-0.4, 2, 1.0], [0.52, 2, 0.8]]
+      .forEach(([x, r, w], i) => ukhdudStone(b, w - 0.03, 0.69, 1.08 - (i % 3) * 0.06, x, 0.35 + r * 0.71, 0, i, { ry: ((i * 3) % 4 - 1.5) * 0.02 }));
+    b.sedu(1.8, 0, 0.17, 0.58);
   },
 
   // --- movers -------------------------------------------------------------

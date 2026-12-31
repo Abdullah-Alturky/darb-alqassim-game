@@ -1,6 +1,6 @@
 // Everything visible in one level. Reads the simulation, never changes it.
 import * as THREE from "../vendor/three/three.module.js";
-import { LANE_X, MOVE, VIEW, mood as moods } from "./data.js";
+import { LANE_X, MOVE, VIEW, SPRAY, BAR_GONE, mood as moods } from "./data.js";
 import { moverX } from "./course.js";
 import { make } from "./geo.js";
 import { buildObstacle, camel, COATS, date, kleija, marks } from "./obstacles.js";
@@ -13,6 +13,7 @@ import { FinishLandmark, Backdrop } from "./finish.js";
 import { boardAtlas, BOARD } from "./textures.js";
 import { Hero } from "./hero.js";
 import { People } from "./people.js";
+import { Chase } from "./chase.js";
 
 const MARK_BEFORE = 3;
 const SHADOWS = 60;
@@ -55,7 +56,7 @@ export class World {
       new Strip(make(decor[type].fn), mat, list, road, decor[type].half * 1.3));
     const byType = {};
     for (const o of course.obstacles) (byType[o.type] ??= []).push(o);
-    for (const [type, list] of Object.entries(byType)) this.strips.push(new Strip(make((b) => buildObstacle(b, type)), mat, list, road));
+    for (const [type, list] of Object.entries(byType)) this.strips.push(new Strip(make((b) => buildObstacle(b, type)), mat, list, road, 1, list[0].kind === "S" ? BAR_GONE : undefined));
 
     const flat = this.flat = new THREE.MeshBasicMaterial({ vertexColors: true });
     for (const kind of "JSB") {
@@ -127,7 +128,10 @@ export class World {
   buildMovers() {
     const { mover } = this.course.meta;
     const add = (fn, cap = 8, material = this.mat) => pool(make(fn), material, cap, this.road);
-    if (mover === "camel") {
+    if (mover === "teacherChase") {
+      this.chase = new Chase(this.course, this.plan, this.mat, this.road);
+      this.moverPools = [];
+    } else if (mover === "camel") {
       this.camels = COATS.map((c) => [0, 1].map((pose) => add((b) => camel(b, c, { pose }), 6)));
       this.moverPools = this.camels.flat();
     } else if (mover === "waterSpray") {
@@ -157,6 +161,7 @@ export class World {
       if (d <= m.settle) setInstance(this.moverMarks, nMarks++, m.toX, 0, -(m.s - MARK_BEFORE));
       if (m.motion === "cross") {
         const dir = Math.sign(m.toX - m.fromX) || 1;
+        if (this.chase) { this.chase.cross(m, d < -2 ? x + dir * (-2 - d) * 0.3 : x, d); continue; }
         if (d < -2) x += dir * (-2 - d) * 0.3; // keeps walking calmly
         const step = Math.floor(Math.abs(x - m.fromX) / 0.5) % 2;
         put(this.camels ? this.camels[m.variant][step] : this.single, x, 0, z, 0, dir > 0 ? 0 : Math.PI, 0);
@@ -172,7 +177,7 @@ export class World {
           put(this.vents, lane, 0, z);
           if (d < 60 && d > -2) put(this.bubbles, lane, bubble, z, 0, time * 2, 0);
         }
-        const first = d < 45 && d > m.settle + 4, last = d <= m.settle + 4 && d > -2;
+        const first = d < m.settle + SPRAY.show && d > m.settle + SPRAY.change, last = d <= m.settle + SPRAY.change && d > -2;
         if (first || last) put(this.jets, first ? m.fromX : m.toX, 0, z, 0, time * 1.5, 0, 1, 0.94 + Math.sin(time * 14 + m.s) * 0.06, 1);
       }
     }
@@ -193,7 +198,9 @@ export class World {
     const shadow = (x, z, rx, rz) => { if (shadows < SHADOWS) setInstance(this.shadows, shadows++, x, 0.022, z, 0, 0, 0, rx, 1, rz); };
     const lift = 1 - Math.min(0.5, sim.y * 0.3);
     shadow(sim.x, 0, 0.42 * lift, 0.36 * lift);
+    this.chase?.begin(s, dt, time, view.calm, shadow);
     this.updateMovers(s, time, shadow);
+    this.chase?.update(sim.x);
     this.people.update(s, sim.x, time, view, shadow);
     finish(this.shadows, shadows);
 

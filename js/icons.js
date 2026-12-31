@@ -24,6 +24,7 @@ export const icons = {
   jump: svg("32 32", `<path d="M6 21 16 10l10 11" ${line} stroke-width="5"/>`),
   slide: svg("32 32", `<path d="M6 7h20" ${line} stroke-width="4"/><path d="M6 14l10 11 10-11" ${line} stroke-width="5"/>`),
   cross: svg("32 32", `<path d="M7 7l18 18M25 7 7 25" ${line} stroke-width="5"/>`),
+  check: svg("24 24", `<path d="M5 12.500l4.500 4.500L19 7.500" ${line} stroke-width="3.400"/>`, "tick"),
   kleija: svg("24 24", '<circle cx="12" cy="12" r="9.500" fill="#C98A3D"/><circle cx="12" cy="12" r="6.500" fill="none" stroke="#8A5422" stroke-width="1.500"/><circle cx="12" cy="12" r="2.600" fill="none" stroke="#8A5422" stroke-width="1.500"/>'),
 };
 
@@ -37,4 +38,5 @@ export const silhouettes = {
   riyadh: shape('<path d="M20 2c-2 16-3 36-2 54h28c1-18 0-38-2-54h-4c0 14-3 21-8 21S24 16 24 2z"/><path d="M22 3h20v3H22z"/><path d="M10 50h44v6H10z"/>'),
   jeddah: shape('<path d="M30 52C31 34 31 18 27 6c-3-4-11-4-14 1 5-2 8-1 9 3-6 0-9 4-9 8 4-4 8-4 10-2 3 11 4 24 4 36z"/><path d="M31 52c0-16 1-30 5-40 3-4 8-3 10 0-4 0-6 2-7 5 4 0 6 3 6 6-3-2-5-2-7 0-2 9-3 19-3 29z"/><path d="M4 50c5-3 9-3 14 0s9 3 14 0 9-3 14 0 9 3 14 0v6H4z"/>'),
   alula: shape('<path d="M0 40 9 22l8 8 10-18 9 13 9-9 19 24z" opacity=".45"/><path d="M4 32h56v24H4z"/><path class="cut" d="M9 45h6v11H9zM18 45h6v11h-6zM46 44h9v12h-9zM30 33l4 0-8 22h-4z"/>'),
+  najran: shape('<path d="M10 56 13 20h20l2 36z"/><path d="M12 20l1-5 3-3 3 3 1 2 3-5 3 5 1-2 3-3 3 3 1 5z"/><path d="M32 56l1-24h27l2 24z"/><path d="M33 32v-4h4v2h4v-2h4v2h4v-2h4v2h3v-2h4v4z"/><path d="M52 6h2v22h-2z"/><path d="M41 7h11v8H41z"/><path class="cut" d="M13 25h20.200v1.500H12.900zM12.400 34h20.800v1.500H12.300zM17 29h4v4h-4zM25 29h4v4h-4zM17 38h4v5h-4zM25 38h4v5h-4zM42 56V46c0-6 10-6 10 0v10zM36 37h4v4h-4zM54 37h4v4h-4z"/>'),
 };

@@ -1,5 +1,5 @@
 // Screens and in-game display. No game rules here.
-import { levelMeta, nextLevel, facts, difficulty, REWARD, BOOST, HIT } from "./data.js";
+import { levelMeta, nextLevel, facts, difficulty, modes, REWARD, BOOST, HIT } from "./data.js";
 import { icons, silhouettes } from "./icons.js";
 
 const $ = (id) => document.getElementById(id);
@@ -7,7 +7,8 @@ const STAR_NAMES = ["وصلت", "جمعت التمر", "قلوبك كاملة"];
 const starRow = (stars) => stars.map((s) => `<span class="${s ? "got" : ""}">${icons.star}</span>`).join("");
 
 export class UI {
-  // actions: { go(screen), run(action), level(id), mute(), pause(), press() }
+  // actions: { go(screen), run(action), level(id), mode(name), mute(), pause(), press() }
+  // totals: number of dates of every city in the present mode; main.js replaces it when the mode changes.
   constructor(actions, totals) {
     this.actions = actions;
     this.totals = totals;
@@ -20,6 +21,7 @@ export class UI {
       if (b.dataset.go) actions.go(b.dataset.go);
       else if (b.dataset.do) actions.run(b.dataset.do);
       else if (b.dataset.level) actions.level(b.dataset.level);
+      else if (b.dataset.mode) actions.mode(b.dataset.mode);
       else if (b.dataset.mute === "drums") actions.drums();
       else if ("mute" in b.dataset) actions.mute();
       else if (b.id === "pause") actions.pause();
@@ -28,6 +30,7 @@ export class UI {
     $("route").innerHTML = levelMeta.map((m) => `<span class="thumb city-${m.id}">${silhouettes[m.id]}</span>`).join("");
     $("confetti").innerHTML = Array.from({ length: 36 }, (_, i) => `<i style="left:${(i * 37) % 100}%;top:${(i * 23) % 60}%;--c:${["#C1121F", "#1F6F5C", "#E3A32B", "#4BB3B8", "#F07A2B"][i % 5]};--d:${(i % 9) * -0.7}s;rotate:${i * 47}deg"></i>`).join("");
     $("hearts").innerHTML = Array.from({ length: HIT.hearts }, () => `<span>${icons.heart}</span>`).join("");
+    $("modes").innerHTML = Object.entries(modes).map(([id, m]) => `<button type="button" data-mode="${id}">${icons.check}${m.name}</button>`).join("");
     this.last = {};
   }
 
@@ -66,16 +69,17 @@ export class UI {
   start(save) { $("play").textContent = save.started ? "أكمل الرحلة" : "ابدأ"; }
 
   map(save) {
+    for (const b of $("modes").children) b.setAttribute("aria-pressed", b.dataset.mode === save.mode);
     for (const region of ["qassim", "cities"]) {
       $(`cards-${region}`).innerHTML = levelMeta.filter((m) => m.region === region).map((m) => {
-        const best = save.data.best[m.id], { level, text } = difficulty[m.id];
+        const best = save.now.best[m.id], { level, text } = difficulty[m.id];
         const dots = Array.from({ length: 4 }, (_, i) => `<i class="${i < level ? "on" : ""}"></i>`).join("");
         const result = !best ? "ما جربتها بعد" : `أفضل تمر: ${Math.min(best.dates, this.totals[m.id])} من ${this.totals[m.id]}`;
         const first = m.order === 1 && !save.started ? '<em class="first">ابدأ من هنا</em>' : "";
         return `<button type="button" class="card" data-level="${m.id}">${first}<span class="thumb city-${m.id}">${silhouettes[m.id]}<bdi>${m.order}</bdi></span><span><b>${m.name}</b><span class="row">${starRow(best?.stars ?? [false, false, false])}</span><small>${result}</small></span><span class="level level-${level}">${text}<span class="dots" aria-hidden="true">${dots}</span></span></button>`;
       }).join("");
     }
-    $("again").hidden = !save.data.ended;
+    $("again").hidden = !save.now.ended;
   }
 
   beginLevel(id) {
@@ -129,20 +133,20 @@ export class UI {
     if (text) e.style.transform = `translate(${x}px, ${y}px) translate(${side > 0 ? 0 : -100}%, -50%)`;
   }
   // Speech bubble: in the outer third of the screen, above the horizon and clear of the message and the counters.
-  // side: -1 left, 1 right; at: the speaker's head on the screen.
-  bubble(text, side = 1, at = null) {
+  // side: -1 left, 1 right; at: the speaker's head on the screen; close: right above him, when the run is over.
+  bubble(text, side = 1, at = null, close = false) {
     const e = $("bubble");
     if (e.hidden === Boolean(text)) e.hidden = !text;
     if (!text) return;
     if (e.textContent !== text) e.textContent = text;
     const w = e.offsetWidth, h = e.offsetHeight, W = innerWidth, H = innerHeight, pad = 12;
-    const x = side < 0 ? Math.max(pad, Math.min(W / 3 - w, at.x - w / 2)) : Math.min(W - pad - w, Math.max(W * 2 / 3, at.x - w / 2));
+    const x = close ? Math.max(pad, Math.min(W - pad - w, at.x - w / 2)) : side < 0 ? Math.max(pad, Math.min(W / 3 - w, at.x - w / 2)) : Math.min(W - pad - w, Math.max(W * 2 / 3, at.x - w / 2));
     let top = H * 0.2;
     for (const o of [$("message"), $("times").parentElement, $("boost")]) {
       const r = o.getBoundingClientRect();
       if (r.width && r.left < x + w + 6 && r.right > x - 6 && r.top < H * 0.4) top = Math.max(top, r.bottom + 6);
     }
-    const y = Math.max(top, Math.min(H * 0.42 - h - 8, at.y - h - 12));
+    const y = Math.max(top, Math.min(close ? H : H * 0.42 - h - 8, at.y - h - 12));
     e.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     e.style.setProperty("--tail", `${Math.max(14, Math.min(w - 14, at.x - x))}px`);
   }
@@ -165,9 +169,11 @@ export class UI {
     $("won-map").hidden = !complete && !nextLevel(meta.id); // the main button already goes there
   }
 
-  end({ dates, stars }) {
-    const n = levelMeta.length, words = { 6: "ست", 7: "سبع", 8: "ثماني", 9: "تسع", 10: "عشر" };
-    $("end-line").textContent = `${words[n] ?? n} مدن في رحلة واحدة، من ${levelMeta[0].name} إلى ${levelMeta.at(-1).name}.`;
+  // missing: cities added since this journey ended.
+  end({ dates, stars }, missing = []) {
+    const n = levelMeta.length - missing.length, words = { 6: "ست", 7: "سبع", 8: "ثماني", 9: "تسع", 10: "عشر" };
+    const rest = missing.length ? `وباقي ${missing.map((m) => m.name).join(" و")}` : `من ${levelMeta[0].name} إلى ${levelMeta.at(-1).name}`;
+    $("end-line").textContent = `${words[n] ?? n} مدن في رحلة واحدة، ${rest}.`;
     const all = Object.values(this.totals).reduce((a, b) => a + b, 0);
     $("end-dates").textContent = `التمر: ${dates} من ${all}`;
     $("end-stars").textContent = `النجوم: ${stars} من ${levelMeta.length * 3}`;

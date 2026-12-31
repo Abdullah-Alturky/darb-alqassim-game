@@ -2,7 +2,7 @@
 import * as THREE from "../vendor/three/three.module.js";
 import { make, seeded } from "./geo.js";
 import * as models from "./landmarks.js";
-import { mirrorTexture, sprayTexture } from "./textures.js";
+import { mirrorTexture, sprayTexture, boardAtlas, BOARD } from "./textures.js";
 import { pool, setInstance, finish as commit } from "./instances.js";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -15,7 +15,7 @@ export const hazeOf = (dVis, dEnd) => 0.45 * clamp01((dVis - dEnd - 60) / 90);
 // Height, width and side position used to frame the finish shot.
 export const finishFrame = {
   buraydah: { h: 36, w: 21, x: 0 }, unaizah: { h: 12, w: 39, x: 3 }, bukayriyah: { h: 13, w: 34, x: -2 }, arrass: { h: 39, w: 18, x: 0 },
-  riyadh: { h: 61, w: 31, x: 0 }, jeddah: { h: 63, w: 24, x: -12 }, alula: { h: 17, w: 41, x: 0 },
+  riyadh: { h: 61, w: 31, x: 0 }, jeddah: { h: 63, w: 24, x: -12 }, alula: { h: 17, w: 41, x: 0 }, najran: { h: 15, w: 32, x: 0 },
 };
 
 const solid = () => new THREE.MeshLambertMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
@@ -36,6 +36,16 @@ export class FinishLandmark {
     if (finish === "kingFahdFountain") this.fountain();
     else this.group.add(new THREE.Mesh(make(models.finishModels[finish]), this.material));
     if (finish === "maraya") this.mirror(mood);
+    if (finish === "najranSchool") this.schoolSign();
+  }
+
+  schoolSign() {
+    const { w, h, y, z, name } = models.SCHOOL_SIGN, g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+    for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) / BOARD.cols, 1 - (1 - uv.getY(i)) * Math.floor(512 / BOARD.rows) / 512);
+    this.signMat = new THREE.MeshBasicMaterial({ map: boardAtlas([name]), fog: false, transparent: true });
+    const sign = new THREE.Mesh(g, this.signMat);
+    sign.position.set(0, y, z);
+    this.group.add(sign);
   }
 
   mirror(mood) {
@@ -101,6 +111,7 @@ export class FinishLandmark {
     const rem = L - s, dVis = shownDistance(rem, dEnd), haze = hazeOf(dVis, dEnd);
     this.group.position.z = -dVis - setback;
     applyHaze(this.material, this.fog, haze);
+    if (this.signMat) this.signMat.opacity = 1 - haze;
     if (this.mirrorMat) {
       this.mirrorMat.opacity = 1 - haze;
       this.tex.offset.x = heroX * 0.01 + (1 - rem / L) * 0.15;

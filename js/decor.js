@@ -2,7 +2,7 @@
 // reach = half depth towards the road, half = half length along the road.
 import * as THREE from "../vendor/three/three.module.js";
 import { mix } from "./geo.js";
-import { MUD, palm, rawashin, townWall } from "./landmarks.js";
+import { MUD, mudBlock, palm, rawashin, townWall } from "./landmarks.js";
 import { camel } from "./obstacles.js";
 
 const { PI, sin, cos } = Math;
@@ -24,6 +24,20 @@ const models = {
     b.box(1.6, 0.18, 0.2, 0x4e2f1a, -1.2, 2.4, 3.02);
     for (let i = 0; i < 6; i++) b.tri(0.4, 0.48, MUD.hole, -2.2 + i * 0.88, 3.45, 3.03);
     b.box(0.7, 0.8, 0.08, 0x4e2f1a, 1.4, 1.9, 3.02);
+  } },
+
+  // Tall mud houses of Najran with white edges.
+  najranHouse: { reach: 2.7, half: 2.9, fn(b) {
+    mudBlock(b, 5.4, 9.6, 5, 0, 0, { floors: 3, windows: 2, from: 1 });
+    b.box(1.3, 2.2, 0.16, MUD.wood, 0, 1.1, 2.48);
+    b.box(1.6, 0.22, 0.2, 0xf7f2e6, 0, 2.3, 2.48);
+  } },
+  najranHouseLow: { reach: 2.9, half: 3.2, fn(b) {
+    mudBlock(b, 6, 5.8, 5.4, 0, 0, { floors: 2, windows: 3, from: 1 });
+    b.box(1.4, 2.2, 0.16, 0x2f6f63, -1.2, 1.1, 2.66);
+    b.box(1.7, 0.22, 0.2, 0xf7f2e6, -1.2, 2.3, 2.66);
+    b.box(0.9, 1.0, 0.16, 0xf7f2e6, 1.4, 1.7, 2.62);
+    b.box(0.55, 0.65, 0.18, MUD.hole, 1.4, 1.7, 2.64);
   } },
 
   shop: { reach: 2.5, half: 3, fn(b) {

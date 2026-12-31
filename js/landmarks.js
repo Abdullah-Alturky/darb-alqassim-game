@@ -438,6 +438,105 @@ export function marayaCliff(b) {
   b.box(2.2, 3.0, 0.18, 0xffe2ae, 11.5, 1.6, 11.1);
 }
 
+// --- Najran -------------------------------------------------------------------
+// Tall mud building: walls that lean inwards, visible mud courses, a white edge on top and white window frames.
+// face(y): depth of the front at height y.
+const NAJRAN = { white: 0xf7f2e6, course: 0x9a7046, wood: 0x2f6f63 };
+export function mudBlock(b, w, h, d, x, z, { floors = 3, windows = 2, slope = 0.88, course = 0.95, y = 0, horns = true, from = 0 } = {}) {
+  const at = (v) => 1 - (1 - slope) * v / h;
+  b.at({ x, y, z }, () => {
+    battered(b, w, h, d, 0, 0, slope);
+    for (let v = course; v < h - 0.5; v += course) b.box(w * at(v) + 0.07, 0.09, d * at(v) + 0.07, NAJRAN.course, 0, v, 0);
+    b.box(w * slope + 0.22, 0.5, d * slope + 0.22, NAJRAN.white, 0, h, 0);
+    if (horns) for (const k of [-1, 1]) for (const n of [-1, 1]) b.merlon(0.9, 1.1, 0.5, NAJRAN.white, k * (w * slope / 2 - 0.4), h + 0.2, n * (d * slope / 2 - 0.2));
+    const step = h / floors;
+    for (let f = from; f < floors; f++) for (let i = 0; i < windows; i++) {
+      const v = (f + 0.55) * step, px = (i - (windows - 1) / 2) * (w * slope / windows), front = d / 2 * at(v);
+      b.box(1.0, 1.25, 0.16, NAJRAN.white, px, v, front + 0.03);
+      b.box(0.62, 0.85, 0.18, f % 2 ? MUD.hole : NAJRAN.wood, px, v, front + 0.05);
+    }
+  });
+}
+
+// Low walls of large squared stones, and one standing doorway.
+export function ukhdudStone(b, w, h, d, x, y, z, i, o) { b.box(w, h, d, [0x9c8f7c, 0xb0a28c, 0x8a7e6d, 0xa3947d][i % 4], x, y, z, o); }
+export function ukhdudRuins(b) {
+  let i = 0;
+  const wall = (x0, z0, ry, heights) => b.at({ x: x0, z: z0, ry }, () => heights.forEach((n, k) => {
+    for (let r = 0; r < n; r++) ukhdudStone(b, 1.44, 0.78, 1.1, k * 1.5 + (r % 2 ? 0.2 : 0), 0.39 + r * 0.8, 0, i++, { ry: ((i * 7) % 5 - 2) * 0.02 });
+  }));
+  wall(-7, 5, 0, [3, 4, 4, 3, 1]);
+  wall(2.6, 5, 0, [2, 3, 4, 3]);
+  wall(-7, 5, PI / 2, [4, 5, 5, 4, 3, 2, 2]);
+  wall(7, 5, PI / 2, [4, 3, 3, 2, 1]);
+  wall(-6, -4, 0, [2, 4, 5, 5, 4, 5, 3, 2]);
+  for (const x of [-1.4, 1.4]) ukhdudStone(b, 0.95, 3.6, 0.95, x, 1.8, 0.5, 1);
+  ukhdudStone(b, 4.2, 0.8, 1.1, 0, 4.0, 0.5, 3);
+  [[-3.5, 1.5, 0.4], [3.8, 2, 1.1], [4.6, -1.4, 0.2], [-3.2, -1.5, 0.8], [0.4, 7, 0.5], [6, 7.4, 0.9]].forEach(([x, z, ry], k) => ukhdudStone(b, 1.3, 0.75, 1.0, x, 0.36, z, k, { ry }));
+  b.box(17, 0.08, 14, 0xb79c6c, 0, 0.02, 0.5);
+}
+
+// Al-An Palace: four storeys of mud on a hill, inside a wall with watch towers (facts from docs/06, the drawing is ours).
+export function qasrAlAn(b) {
+  const top = 5;
+  b.rough(new THREE.CylinderGeometry(9.5, 13.5, top + 0.6, 18, 3), 0.35, 4, (x, y) => (y > top - 0.6 ? 0xb99a6a : Math.floor(y * 1.3) % 2 ? 0x8a6a48 : 0x9b7853), 0, top / 2 - 0.3, 0, { keepY: true });
+  mudBlock(b, 8.4, 13, 7.4, 0.6, -1.2, { y: top, floors: 4, windows: 3 });
+  mudBlock(b, 4.4, 9.6, 5, -4.2, -1.6, { y: top, floors: 3, windows: 1, from: 1 });
+  b.box(1.5, 2.4, 0.3, MUD.wood, 0.6, top + 1.2, 2.45);
+  b.box(2.0, 0.3, 0.4, NAJRAN.white, 0.6, top + 2.55, 2.45);
+  const R = 8.6, towers = 6;
+  for (let i = 0; i < towers; i++) {
+    const a = (i + 0.5) / towers * PI * 2, c = (i + 1.5) / towers * PI * 2, x = sin(a) * R, z = cos(a) * R;
+    b.cyl(1.05, 1.35, 4.2, 12, mudTone(8), x, top + 2.1, z, { hs: 2 });
+    b.cyl(1.17, 1.1, 0.45, 12, NAJRAN.white, x, top + 4.3, z);
+    for (const y of [1.0, 2.0]) b.ring(1.34 - y * 0.065, 0.05, NAJRAN.course, x, top + y, z, { rs: 12, ts: 4 });
+    b.box(0.35, 0.7, 0.2, MUD.hole, x + sin(a) * 1.05, top + 3.2, z + cos(a) * 1.05, { ry: a });
+    // The front stays lower, so that the four storeys show.
+    const mx = (x + sin(c) * R) / 2, mz = (z + cos(c) * R) / 2, len = 2 * R * sin(PI / towers), ry = (a + c) / 2, h = mz > 0 ? 1.1 : 2.4;
+    b.box(len, h, 0.5, MUD.wall, mx, top + h / 2, mz, { ry });
+    b.box(len, 0.22, 0.6, NAJRAN.white, mx, top + h, mz, { ry });
+  }
+}
+
+// The finish: a school in the mud style of Najran, with a yard, a gate and a plain green flag. No real school.
+export const SCHOOL_SIGN = { w: 9, h: 3, y: 9.3, z: 4.12, name: "مدرسة نجران" };
+export function najranSchool(b) {
+  const { white } = NAJRAN;
+  for (const k of [-1, 1]) mudBlock(b, 10.5, 7.6, 7, k * 10.4, -0.6, { floors: 2, windows: 4 });
+  mudBlock(b, 11.5, 12, 8, 0, 0, { floors: 3, windows: 0 });
+  for (const x of [-4.2, 4.2]) for (const y of [2.6, 5.6]) { b.box(1.3, 1.6, 0.2, white, x, y, 4 - y * 0.04 + 0.03); b.box(0.85, 1.15, 0.22, NAJRAN.wood, x, y, 4 - y * 0.04 + 0.05); }
+  // Door, steps and the frame of the name board.
+  b.box(3.6, 4.4, 0.24, white, 0, 2.2, 3.98);
+  b.cyl(1.8, 1.8, 0.24, 18, white, 0, 4.4, 3.98, { rx: PI / 2 });
+  b.box(2.7, 3.9, 0.28, NAJRAN.wood, 0, 1.95, 4.0);
+  b.box(0.12, 3.9, 0.3, white, 0, 1.95, 4.02);
+  for (const x of [-0.7, 0.7]) for (const y of [1.0, 2.2, 3.3]) b.box(0.9, 0.7, 0.3, 0x3f8f80, x, y, 4.02);
+  b.box(5, 0.24, 1.6, 0xd9c9a4, 0, 0.12, 4.8);
+  b.box(9.5, 3.5, 0.3, 0x6e4a2b, 0, SCHOOL_SIGN.y, SCHOOL_SIGN.z - 0.2);
+  // Yard with a low wall, gate posts, the flag and two trees.
+  b.box(33, 0.1, 13, 0xdcc89a, 0, 0.03, 9.5);
+  for (const k of [-1, 1]) {
+    b.box(11, 1.3, 0.5, MUD.wall, k * 10.6, 0.65, 15);
+    b.box(11, 0.24, 0.6, white, k * 10.6, 1.4, 15);
+    b.box(1.2, 3.6, 1.2, MUD.light, k * 4.6, 1.8, 15);
+    b.box(1.45, 0.4, 1.45, white, k * 4.6, 3.7, 15);
+    b.merlon(1.1, 1.0, 1.1, white, k * 4.6, 3.9, 15);
+    b.box(0.5, 1.3, 12, MUD.wall, k * 16, 0.65, 9.2);
+    b.at({ x: k * 13, z: 9 }, () => palm(b, { h: 5.4 }));
+  }
+  b.cyl(0.09, 0.13, 13, 8, 0xe8ecef, 7.6, 6.5, 10);
+  b.sph(0.2, 0xe3b23c, 7.6, 13.1, 10, { ws: 8, hs: 6 });
+  const wave = (t) => sin(t * 5) * 0.28;
+  for (let i = 0; i < 6; i++) { const u = i / 6, v = (i + 1) / 6, x = (t) => 7.7 + t * 3.6; b.face([x(u), 10.5, 10 + wave(u)], [x(v), 10.5, 10 + wave(v)], [x(v), 12.8, 10 + wave(v)], [x(u), 12.8, 10 + wave(u)], 0x1f8a4c); }
+}
+
+// Brown rock mountains on both sides of the valley.
+export function najranMountains(b) {
+  const c = (x, y) => mix(0x7a5a41, 0xb08a63, Math.min(1, Math.max(0, y / 46 + 0.12 * sin(x * 0.35 + y))));
+  [[-205, 50, 62], [-158, 38, 46], [-118, 46, 50], [-78, 31, 36], [-46, 19, 26], [44, 18, 26], [74, 33, 38], [116, 42, 46], [160, 52, 56], [208, 44, 60]]
+    .forEach(([x, h, r], i) => b.rough(new THREE.ConeGeometry(r, h, 9, 5), 3.2, i, c, x, h / 2 - 3, (i % 3) * -14));
+}
+
 // --- finish arch ------------------------------------------------------------
 export function finishArch(b) {
   for (const k of [-1, 1]) {
@@ -459,4 +558,4 @@ export function finishArch(b) {
   }
 }
 
-export const finishModels = { buraydahWaterTower, bassamHouse, suwailemCabin, shananahTower, kingdomCentre, maraya: marayaCliff };
+export const finishModels = { buraydahWaterTower, bassamHouse, suwailemCabin, shananahTower, kingdomCentre, maraya: marayaCliff, najranSchool };

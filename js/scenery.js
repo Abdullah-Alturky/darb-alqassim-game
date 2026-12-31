@@ -7,7 +7,7 @@ const LEFT = -1, RIGHT = 1;
 
 const FINISH_NAMES = {
   buraydah: "برج مياه بريدة", unaizah: "بيت البسام", bukayriyah: "مقصورة السويلم", arrass: "برج الشنانة",
-  riyadh: "برج المملكة", jeddah: "نافورة الملك فهد", alula: "مرايا",
+  riyadh: "برج المملكة", jeddah: "نافورة الملك فهد", alula: "مرايا", najran: "مدرسة نجران",
 };
 
 export function planScenery(course) {
@@ -163,6 +163,22 @@ export function planScenery(course) {
     both(at(0.88), L - 10, 7, (i) => (i % 3 ? "desertBush" : "boulder"));
   }
 
+  if (id === "najran") {
+    prop("ukhdudRuins", 17, at(0.3), 10, { ry: -0.25 });
+    prop("qasrAlAn", -22, at(0.62), 15, { ry: 0.3 });
+    sign("الأخدود", RIGHT, at(0.3) - 13);
+    sign("قصر العان", LEFT, at(0.62) - 18);
+    sign(FINISH_NAMES[id], RIGHT, L - 30, false);
+    const houses = (i) => (i % 4 === 3 ? "palm" : i % 2 ? "najranHouseLow" : "najranHouse");
+    both(-8, at(0.2), 8, houses, 0.4);
+    both(at(0.2), at(0.42), 7, () => "palm", 0.6);
+    both(at(0.2), at(0.42), 14, () => ["crops", { edge: 13 }], 0.4);
+    both(at(0.42), at(0.55), 8, houses, 0.4);
+    both(at(0.55), at(0.76), 8, (i) => (i % 3 === 2 ? "crops" : "palm"), 0.6);
+    both(at(0.76), L - 10, 8, houses, 0.4);
+    both(-8, L - 20, 27, () => ["palmTall", { edge: 14 }], 3);
+  }
+
   names.push({ name: FINISH_NAMES[id], s: L });
   names.sort((a, b) => a.s - b.s);
   for (const list of Object.values(items)) list.sort((a, b) => a.s - b.s);
@@ -175,4 +191,5 @@ export const backdrops = {
   // Farther than the 180 m of the design, so that the whole tower fits under the top edge of the picture.
   riyadh: { model: "faisaliah", x: 62, d: 255, from: -1, to: 2 },
   alula: { model: "qasrAlFarid", x: -44, d: 160, from: 0.55, to: 0.85 },
+  najran: { model: "najranMountains", x: 0, d: 260, from: -1, to: 2 },
 };

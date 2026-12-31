@@ -29,6 +29,7 @@ const heaven = {
   buraydah: { sun: [15, 11.5], color: 0xfff3d2, cloud: 0xffffff }, unaizah: { sun: [-10, 12], color: 0xfff0c4 },
   bukayriyah: { sun: [-11, 12], color: 0xfff6dc, cloud: 0xe9f6f0 }, arrass: { sun: [9, 6.5], color: 0xffe9d8, cloud: 0xf3dccf },
   riyadh: { sun: [-12, 13], color: 0xf1f0ff, stars: 60 }, jeddah: { sun: [-13, 5], color: 0xffe2b8 }, alula: { sun: [-11, 12], color: 0xfff3d2, cloud: 0xffffff },
+  najran: { sun: [12, 14], color: 0xffefc2, cloud: 0xfff6e4 },
 };
 export function heavens(id) {
   const { sun, color, cloud, stars = 0 } = heaven[id], R = 390, pos = [], col = [], c = new THREE.Color();
@@ -71,6 +72,7 @@ const style = {
   riyadh: { edge: 0xffd76a, dash: 0xe9ebf2, kerb: 0x8b90a3 },
   jeddah: { edge: 0xf6efe2, dash: 0xffffff, tiles: 0xb3a083 },
   alula: { edge: 0xf8e3cf, dash: 0xfdeedd, tracks: 0xc99466, pebbles: 0xa96540 },
+  najran: { edge: 0xf4ead0, dash: 0xfbf3df, tracks: 0xa58b67, pebbles: 0x8d7454 },
 };
 
 function segment(b, id, mood) {
@@ -141,6 +143,7 @@ const drift = {
   riyadh: { color: 0xffe9b0, size: 0.05, n: 40, v: [0.2, 0.1] },
   jeddah: { color: 0xffffff, size: 0.06, n: 40, v: [-0.8, 0.1] },
   alula: { color: 0xffe6c8, size: 0.07, n: 60, v: [1.2, 0.08] },
+  najran: { color: 0xfff0c0, size: 0.07, n: 50, v: [0.7, 0.15] },
 };
 
 export class Drift {
